@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中共高層權力架構與軍事體系互動式儀表板 (2026)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#080c14',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        crimson: {
+                            400: '#f87171',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            950: '#450a0a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* 玻璃擬態卡片 */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            transition: all 0.25s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        /* 側邊欄作用中樣式 */
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.2) 0%, transparent 100%);
+            border-left: 3px solid #f59e0b;
+            color: #fbbf24;
+        }
+
+        /* 戰區 SVG 互動樣式 */
+        .theater-region {
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .theater-region:hover, .theater-region.selected {
+            filter: brightness(1.35) drop-shadow(0 0 8px rgba(251, 191, 36, 0.45));
+            stroke-width: 3;
+        }
+
+        /* 雙軌指揮鏈動畫 */
+        .chain-dimmed { opacity: 0.16; transition: opacity 0.3s ease; }
+        .chain-active { opacity: 1; transition: opacity 0.3s ease; }
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -24; }
+        }
+        .animate-dash { animation: dashFlow 1.2s linear infinite; }
+
+        /* 權力架構節點高亮 */
+        .power-node { cursor: pointer; transition: all 0.2s ease; }
+        .power-node:hover rect { stroke-width: 3; }
+        .power-node.selected rect {
+            stroke: #fbbf24 !important;
+            stroke-width: 3;
+            filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.4));
+        }
+
+        /* Modal 進場動畫 */
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate { animation: modalIn 0.2s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-gold-500/30 selection:text-gold-200">
+
+    <!-- 行動裝置頂部導航 -->
+    <header class="lg:hidden sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500 to-crimson-600 flex items-center justify-center text-white shadow-lg">
+                <i data-lucide="network" class="w-4 h-4"></i>
+            </div>
+            <span class="font-bold text-sm tracking-wide">中共權力與軍事儀表板</span>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+    </header>
+
+    <div class="flex min-h-screen">
+        <!-- 左側固定導航欄 -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
+            <div class="p-5 border-b border-slate-800 hidden lg:flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-crimson-600 flex items-center justify-center text-white shadow-lg shadow-gold-500/20">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-wider text-white">中共權力與軍事</h1>
+                    <p class="text-[11px] text-slate-400">高層架構互動式儀表板</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <div class="px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">核心總覽與人事</div>
+                <a href="#sec-overview" class="nav-link active flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="crown" class="w-4 h-4 text-gold-400"></i>
+                    <span>1. 核心總覽（總書記）</span>
+                </a>
+                <a href="#sec-cmc" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-crimson-400"></i>
+                    <span>2. 中央軍委席次與懸缺</span>
+                </a>
+                <a href="#sec-politburo" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
+                    <span>3. 中央政治局（常委/委員）</span>
+                </a>
+                <a href="#sec-purge" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="user-x" class="w-4 h-4 text-amber-400"></i>
+                    <span>4. 重大清洗名單 (2012-26)</span>
+                </a>
+
+                <div class="px-3 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">戰區與權力架構</div>
+                <a href="#sec-theaters" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="map" class="w-4 h-4 text-emerald-400"></i>
+                    <span>5. 五大戰區與司令員</span>
+                </a>
+                <a href="#sec-power-chart" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="network" class="w-4 h-4 text-gold-400"></i>
+                    <span>6. 中央權力架構圖</span>
+                </a>
+                <a href="#sec-command-chain" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="git-fork" class="w-4 h-4 text-sky-400"></i>
+                    <span>7. 雙軌指揮鏈架構圖</span>
+                </a>
+                <a href="#sec-forces-compare" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="scale" class="w-4 h-4 text-purple-400"></i>
+                    <span>8. 解放軍／武警／民兵</span>
+                </a>
+                <div class="px-3 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-cyan-400">軍力裝備與太空戰力</div>
+                <a href="#sec-equipment" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+                    <span>10. 各軍種主力裝備</span>
+                </a>
+                <a href="#sec-carriers" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="ship" class="w-4 h-4 text-blue-400"></i>
+                    <span>11. 航空母艦艦隊 (3+1)</span>
+                </a>
+                <a href="#sec-satellites" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <i data-lucide="satellite" class="w-4 h-4 text-indigo-400"></i>
+                    <span>12. 軍事衛星與太空戰力</span>
+                </a>
+                <a href="#sec-disclaimer" class="nav-link flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:bg-slate-800/80 hover:text-white transition mt-2">
+                    <i data-lucide="info" class="w-4 h-4 text-slate-400"></i>
+                    <span>9. 資料說明與註記</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-900/60">
+                <div class="flex items-center space-x-2 text-xs text-slate-300 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="font-semibold">基準時間：2026年12月</span>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">點擊各卡片與地圖區塊可展開詳細資訊。</p>
+            </div>
+        </aside>
+
+        <!-- 手機遮罩 -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+
+        <!-- 主內容區域 -->
+        <main class="flex-1 lg:ml-64 p-4 sm:p-6 lg:p-8 space-y-14 max-w-[1400px] mx-auto w-full">
+
+            <!-- ================= 1. 核心總覽 ================= -->
+            <section id="sec-overview" class="scroll-mt-20 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-gold-400 uppercase">Section 01 / Core Overview</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">核心總覽：中共中央總書記</h2>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs text-slate-400 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-gold-400"></i> 第二十屆中央委員會時期
+                    </span>
+                </div>
+
+                <!-- 習近平英雄卡片 -->
+                <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden border-l-4 border-l-gold-500 shadow-xl shadow-black/20">
+                    <div class="absolute -right-10 -top-10 opacity-5 pointer-events-none">
+                        <svg width="240" height="240" viewBox="0 0 24 24" fill="currentColor" class="text-gold-400">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </div>
+                    <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-6">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-gold-500/20 to-crimson-600/20 border-2 border-gold-500/60 flex flex-col items-center justify-center shrink-0">
+                            <i data-lucide="user-check" class="w-12 h-12 text-gold-400"></i>
+                            <span class="text-[10px] font-black tracking-widest text-gold-300 mt-1">三位一體</span>
+                        </div>
+                        <div class="space-y-2.5 flex-1">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/40">現任最高領導人</span>
+                                <span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-crimson-500/20 text-crimson-400 border border-crimson-500/30">2012.11 上任・第三任期</span>
+                            </div>
+                            <h3 class="text-3xl sm:text-4xl font-black text-white tracking-wide">習近平 <span class="text-base sm:text-lg font-normal text-slate-400 ml-1">Xi Jinping</span></h3>
+                            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+                                身兼<strong class="text-gold-300">中共中央總書記</strong>（黨）、<strong class="text-gold-300">中華人民共和國主席</strong>（政）、<strong class="text-gold-300">中央軍事委員會主席</strong>（軍），集黨政軍最高權力於一身。同時擔任國安委、深改委、財經委等多個中央決策協調機構主任。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 關鍵指標卡片 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="glass-card rounded-xl p-5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400">中央軍委席次 (總/在任/懸缺)</p>
+                            <div class="flex items-baseline gap-1.5 mt-1">
+                                <span class="text-2xl font-black text-white">7</span>
+                                <span class="text-slate-500">/</span>
+                                <span class="text-2xl font-black text-emerald-400">3–4</span>
+                                <span class="text-slate-500">/</span>
+                                <span class="text-2xl font-black text-crimson-500">3</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-crimson-500/15 text-crimson-400 flex items-center justify-center">
+                            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-xl p-5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400">政治局常委 / 政治局委員</p>
+                            <div class="flex items-baseline gap-1.5 mt-1">
+                                <span class="text-2xl font-black text-gold-400">7</span>
+                                <span class="text-xs text-slate-400">常委</span>
+                                <span class="text-slate-600 mx-1">|</span>
+                                <span class="text-2xl font-black text-sky-400">24</span>
+                                <span class="text-xs text-slate-400">委員編制</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-xl p-5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400">近兩年指標性高層清洗</p>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-3xl font-black text-amber-400">8+</span>
+                                <span class="text-xs text-slate-400">上將/副國級/部委</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="user-x" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-xl p-5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400">中國人民解放軍戰區</p>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-3xl font-black text-emerald-400">5</span>
+                                <span class="text-xs text-slate-400">大聯合作戰戰區</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="map" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 2. 中央軍委席次與懸缺 ================= -->
+            <section id="sec-cmc" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-crimson-400 uppercase">Section 02 / Central Military Commission</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">中央軍委席次與懸缺（共 7 席）</h2>
+                    <p class="text-xs text-slate-400 mt-1">點擊各席次卡片可檢視詳細履歷與異動說明。</p>
+                </div>
+                <div id="cmc-matrix" class="space-y-4">
+                    <!-- 由 JS renderCMC() 動態渲染 -->
+                </div>
+            </section>
+
+            <!-- ================= 3. 中央政治局（常委/委員） ================= -->
+            <section id="sec-politburo" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-sky-400 uppercase">Section 03 / Politburo Standing Committee & Members</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">中央政治局（常委 / 委員）</h2>
+                    <p class="text-xs text-slate-400 mt-1">「中央政委」通常指政治局常委（7人）或中央政治局委員（24人編制）。</p>
+                </div>
+                <div class="flex gap-2">
+                    <button id="tab-psc" onclick="switchPolitburoTab('psc')" class="px-4 py-2 rounded-lg text-sm font-bold bg-gold-500 text-slate-950 transition">政治局常委 (7人)</button>
+                    <button id="tab-pb" onclick="switchPolitburoTab('pb')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">政治局委員 (部分要員)</button>
+                </div>
+                <div id="politburo-content-psc" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                <div id="politburo-content-pb" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </section>
+
+            <!-- ================= 4. 重大清洗名單 (2012-26) ================= -->
+            <section id="sec-purge" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-amber-400 uppercase">Section 04 / Anti-Corruption Purges</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">習近平上任後重大清洗名單 (2012–2026)</h2>
+                    <p class="text-xs text-slate-400 mt-1">點擊類別標籤篩選，或點擊人員卡片檢視落馬原因。</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button data-filter="all" class="purge-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-slate-950 transition">全部顯示</button>
+                    <button data-filter="military" class="purge-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">軍方將領</button>
+                    <button data-filter="minister" class="purge-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">外交/防長</button>
+                    <button data-filter="legal" class="purge-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">政法系統</button>
+                    <button data-filter="party" class="purge-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">黨政高官</button>
+                </div>
+                <div id="purge-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- ================= 5. 五大戰區與司令員 ================= -->
+            <section id="sec-theaters" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-emerald-400 uppercase">Section 05 / Five Theater Commands</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">五大戰區方位示意圖與司令員</h2>
+                    <p class="text-xs text-slate-400 mt-1">懸停或點擊戰區區塊，右側即時切換司令員、政委與戰略任務。</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <div class="lg:col-span-6 glass-card rounded-2xl p-5 flex items-center justify-center">
+                        <svg viewBox="0 0 420 300" class="w-full max-w-[400px]">
+                            <path data-theater="west" class="theater-region" d="M20,40 L190,40 L210,160 L180,260 L40,240 L20,140 Z" fill="#065f46" stroke="#10b981" stroke-width="1.5"/>
+                            <text x="105" y="150" fill="#d1fae5" font-size="14" font-weight="bold" pointer-events="none" text-anchor="middle">西部戰區</text>
+                            <path data-theater="north" class="theater-region" d="M190,40 L370,25 L395,95 L285,115 L200,100 Z" fill="#075985" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text x="295" y="75" fill="#e0f2fe" font-size="14" font-weight="bold" pointer-events="none" text-anchor="middle">北部戰區</text>
+                            <path data-theater="central" class="theater-region" d="M200,100 L285,115 L315,175 L210,185 L210,160 Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.5"/>
+                            <text x="255" y="150" fill="#fef3c7" font-size="13" font-weight="bold" pointer-events="none" text-anchor="middle">中部戰區</text>
+                            <path data-theater="east" class="theater-region selected" d="M315,110 L395,95 L400,205 L315,205 L315,175 Z" fill="#991b1b" stroke="#f87171" stroke-width="2.5"/>
+                            <text x="358" y="160" fill="#fee2e2" font-size="14" font-weight="bold" pointer-events="none" text-anchor="middle">東部戰區</text>
+                            <path data-theater="south" class="theater-region" d="M180,260 L210,185 L315,175 L315,205 L360,260 L240,280 Z" fill="#581c87" stroke="#c084fc" stroke-width="1.5"/>
+                            <text x="265" y="238" fill="#f3e8ff" font-size="14" font-weight="bold" pointer-events="none" text-anchor="middle">南部戰區</text>
+                        </svg>
+                    </div>
+                    <div id="theater-detail-panel" class="lg:col-span-6 glass-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between border-t-4 border-t-crimson-500"></div>
+                </div>
+            </section>
+
+            <!-- ================= 6. 中央權力架構圖 ================= -->
+            <section id="sec-power-chart" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-gold-400 uppercase">Section 06 / Central Power Structure</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">中共中央「黨・政・軍・法・議」權力架構圖</h2>
+                    <p class="text-xs text-slate-400 mt-1">點擊各機構節點檢視職權說明與隸屬關係。</p>
+                </div>
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <div class="overflow-x-auto">
+                        <svg viewBox="0 0 800 320" class="w-full min-w-[640px]">
+                            <line x1="400" y1="68" x2="400" y2="110" stroke="#f59e0b" stroke-width="2"/>
+                            <line x1="100" y1="180" x2="700" y2="180" stroke="#475569" stroke-width="2"/>
+                            <line x1="400" y1="158" x2="400" y2="180" stroke="#475569" stroke-width="2"/>
+                            <line x1="100" y1="180" x2="100" y2="215" stroke="#475569" stroke-width="2"/>
+                            <line x1="250" y1="180" x2="250" y2="215" stroke="#475569" stroke-width="2"/>
+                            <line x1="400" y1="180" x2="400" y2="215" stroke="#475569" stroke-width="2"/>
+                            <line x1="550" y1="180" x2="550" y2="215" stroke="#475569" stroke-width="2"/>
+                            <line x1="700" y1="180" x2="700" y2="215" stroke="#475569" stroke-width="2"/>
+
+                            <g class="power-node selected" onclick="selectPowerOrg('party', this)">
+                                <rect x="275" y="18" width="250" height="50" rx="10" fill="#78350f" stroke="#f59e0b" stroke-width="2"/>
+                                <text x="400" y="40" fill="#fef3c7" font-size="14" font-weight="bold" text-anchor="middle">黨｜中共中央總書記 / 政治局常委會</text>
+                                <text x="400" y="57" fill="#fde68a" font-size="11" text-anchor="middle">最高領導核心（黨領導一切）</text>
+                            </g>
+                            <g class="power-node" onclick="selectPowerOrg('politburo', this)">
+                                <rect x="290" y="110" width="220" height="48" rx="10" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5"/>
+                                <text x="400" y="138" fill="#e0f2fe" font-size="13" font-weight="bold" text-anchor="middle">中央政治局 / 中央委員會</text>
+                            </g>
+                            <g class="power-node" onclick="selectPowerOrg('state', this)">
+                                <rect x="30" y="215" width="140" height="65" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5"/>
+                                <text x="100" y="243" fill="#dbeafe" font-size="13" font-weight="bold" text-anchor="middle">政｜國務院</text>
+                                <text x="100" y="262" fill="#93c5fd" font-size="10" text-anchor="middle">行政與經濟管理</text>
+                            </g>
+                            <g class="power-node" onclick="selectPowerOrg('cmc', this)">
+                                <rect x="180" y="215" width="140" height="65" rx="10" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/>
+                                <text x="250" y="243" fill="#fee2e2" font-size="13" font-weight="bold" text-anchor="middle">軍｜中央軍委</text>
+                                <text x="250" y="262" fill="#fca5a5" font-size="10" text-anchor="middle">最高軍事統帥</text>
+                            </g>
+                            <g class="power-node" onclick="selectPowerOrg('law', this)">
+                                <rect x="330" y="215" width="140" height="65" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="1.5"/>
+                                <text x="400" y="243" fill="#fef3c7" font-size="13" font-weight="bold" text-anchor="middle">法｜兩高/監委</text>
+                                <text x="400" y="262" fill="#fde68a" font-size="10" text-anchor="middle">司法與反腐審查</text>
+                            </g>
+                            <g class="power-node" onclick="selectPowerOrg('npc', this)">
+                                <rect x="480" y="215" width="140" height="65" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.5"/>
+                                <text x="550" y="243" fill="#d1fae5" font-size="13" font-weight="bold" text-anchor="middle">議｜全國人大</text>
+                                <text x="550" y="262" fill="#6ee7b7" font-size="10" text-anchor="middle">最高立法機關</text>
+                            </g>
+                            <g class="power-node" onclick="selectPowerOrg('cppcc', this)">
+                                <rect x="630" y="215" width="140" height="65" rx="10" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.5"/>
+                                <text x="700" y="243" fill="#ede9fe" font-size="13" font-weight="bold" text-anchor="middle">協｜全國政協</text>
+                                <text x="700" y="262" fill="#c4b5fd" font-size="10" text-anchor="middle">統一戰線協商</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <div id="power-org-info" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300 leading-relaxed">
+                        <strong class="text-gold-400">黨｜中共中央總書記與政治局常委會：</strong>居於中國政治體制最頂端，貫徹「黨政軍民學，東西南北中，黨是領導一切的」。其餘各系統黨組均直接向黨中央負責並匯報。
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 7. 雙軌指揮鏈架構圖 ================= -->
+            <section id="sec-command-chain" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-sky-400 uppercase">Section 07 / Dual Command Chain</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">軍改後「雙軌指揮鏈」：誰對誰下令？</h2>
+                    <p class="text-xs text-slate-400 mt-1">明確區分「作戰指揮（軍委管總、戰區主戰）」與「建軍管理（軍種主建）」。</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="highlightChain('both')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-600 hover:bg-slate-700 transition">顯示雙鏈</button>
+                    <button onclick="highlightChain('ops')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold-500/20 text-gold-400 border border-gold-500/40 hover:bg-gold-500/30 transition">僅看作戰指揮鏈（戰時）</button>
+                    <button onclick="highlightChain('admin')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/30 transition">僅看建軍管理鏈（平時）</button>
+                </div>
+                <div class="glass-card rounded-2xl p-6 overflow-x-auto">
+                    <svg viewBox="0 0 760 280" class="w-full min-w-[600px]">
+                        <rect x="280" y="15" width="200" height="48" rx="10" fill="#7f1d1d" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="380" y="44" fill="#fef3c7" font-size="14" font-weight="bold" text-anchor="middle">中央軍事委員會 (軍委管總)</text>
+
+                        <!-- 作戰指揮鏈 -->
+                        <g id="chain-ops" class="chain-active">
+                            <path d="M330,63 L190,115" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4" class="animate-dash"/>
+                            <path d="M190,163 L190,210" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4" class="animate-dash"/>
+                            <rect x="80" y="115" width="220" height="48" rx="10" fill="#78350f" stroke="#f59e0b" stroke-width="2"/>
+                            <text x="190" y="144" fill="#fde68a" font-size="13" font-weight="bold" text-anchor="middle">五大戰區聯指中心 (戰區主戰)</text>
+                            <rect x="80" y="210" width="220" height="48" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text x="190" y="239" fill="#fef3c7" font-size="12" font-weight="bold" text-anchor="middle">轄區聯合作戰部隊（打仗）</text>
+                        </g>
+
+                        <!-- 建軍管理鏈 -->
+                        <g id="chain-admin" class="chain-active">
+                            <path d="M430,63 L570,115" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 4" class="animate-dash"/>
+                            <path d="M570,163 L570,210" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 4" class="animate-dash"/>
+                            <rect x="460" y="115" width="220" height="48" rx="10" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="570" y="144" fill="#bae6fd" font-size="13" font-weight="bold" text-anchor="middle">各軍兵種機關 (軍種主建)</text>
+                            <rect x="460" y="210" width="220" height="48" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text x="570" y="239" fill="#e0f2fe" font-size="12" font-weight="bold" text-anchor="middle">訓練、人事、裝備與後勤保障</text>
+                        </g>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ================= 8. 解放軍／武警／民兵 ================= -->
+            <section id="sec-forces-compare" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-purple-400 uppercase">Section 08 / Armed Forces Comparison</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">解放軍、武警部隊與民兵的差別</h2>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-800/80 text-slate-300 text-xs uppercase">
+                                <tr>
+                                    <th class="px-4 py-3.5">武裝力量</th>
+                                    <th class="px-4 py-3.5">屬性與規模</th>
+                                    <th class="px-4 py-3.5">指揮歸屬</th>
+                                    <th class="px-4 py-3.5">核心任務</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 text-slate-300">
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="px-4 py-3.5 font-bold text-gold-400">中國人民解放軍 (PLA)</td>
+                                    <td class="px-4 py-3.5">正規野戰軍（約 200 萬現役）</td>
+                                    <td class="px-4 py-3.5">中央軍委直接領導</td>
+                                    <td class="px-4 py-3.5">對外作戰、領土主權防衛與戰略威懾</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="px-4 py-3.5 font-bold text-sky-400">武裝警察部隊 (PAP)</td>
+                                    <td class="px-4 py-3.5">準軍事內衛部隊（約 50–60 萬）</td>
+                                    <td class="px-4 py-3.5">中央軍委集中統一領導</td>
+                                    <td class="px-4 py-3.5">對內維穩、反恐處突、海警執法與搶險救災</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="px-4 py-3.5 font-bold text-emerald-400">民兵 (Militia)</td>
+                                    <td class="px-4 py-3.5">不脫產群眾武裝組織</td>
+                                    <td class="px-4 py-3.5">地方黨委與軍事機關雙重領導</td>
+                                    <td class="px-4 py-3.5">戰時後勤支援、治安協防與海上維權輔助</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 10. 各軍種主力裝備（有人 vs. 無人） ================= -->
+            <section id="sec-equipment" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-cyan-400 uppercase">Section 10 / Force Equipment & Unmanned Systems</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">各軍種主力裝備（有人 vs. 無人）</h2>
+                    <p class="text-xs text-slate-400 mt-1">切換五大軍兵種頁籤，對比傳統「有人主力平台」與現代化「無人／智能化裝備」。</p>
+                </div>
+
+                <!-- 軍種頁籤按鈕 -->
+                <div class="flex flex-wrap gap-2" id="equip-tabs">
+                    <button onclick="switchEquipTab('army')" data-equip="army" class="equip-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition">陸軍 (PLAA)</button>
+                    <button onclick="switchEquipTab('navy')" data-equip="navy" class="equip-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">海軍 (PLAN)</button>
+                    <button onclick="switchEquipTab('airforce')" data-equip="airforce" class="equip-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">空軍 (PLAAF)</button>
+                    <button onclick="switchEquipTab('rocket')" data-equip="rocket" class="equip-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">火箭軍 (PLARF)</button>
+                    <button onclick="switchEquipTab('space')" data-equip="space" class="equip-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">軍事航天 / 信息支援</button>
+                </div>
+
+                <!-- 裝備對比容器 -->
+                <div id="equip-content" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </section>
+
+            <!-- ================= 11. 航空母艦艦隊數量與戰略功用 ================= -->
+            <section id="sec-carriers" class="scroll-mt-20 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-blue-400 uppercase">Section 11 / Aircraft Carrier Fleet</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">航空母艦艦隊（3 現役 + 1 在建）</h2>
+                        <p class="text-xs text-slate-400 mt-1">展現解放軍從近海防禦邁向遠洋藍水海軍與反介入／區域拒止（A2/AD）投射能力。</p>
+                    </div>
+                    <div class="flex gap-2 text-xs">
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">現役 3 艘</span>
+                        <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold">在建 1 艘 (核動力)</span>
+                    </div>
+                </div>
+
+                <!-- 4 艘航母卡片 -->
+                <div id="carrier-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+                <!-- 航母規格對比表 -->
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-800/80 text-slate-300 text-xs uppercase">
+                                <tr>
+                                    <th class="px-4 py-3.5">舷號 / 艦名</th>
+                                    <th class="px-4 py-3.5">狀態</th>
+                                    <th class="px-4 py-3.5">滿載排水量</th>
+                                    <th class="px-4 py-3.5">動力 / 起飛方式</th>
+                                    <th class="px-4 py-3.5">主力艦載機</th>
+                                    <th class="px-4 py-3.5">所屬艦隊與戰略功用</th>
+                                </tr>
+                            </thead>
+                            <tbody id="carrier-table-body" class="divide-y divide-slate-800 text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 12. 軍事衛星體系與太空戰力 ================= -->
+            <section id="sec-satellites" class="scroll-mt-20 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold tracking-widest text-indigo-400 uppercase">Section 12 / Military Satellite & Space Power</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">軍事衛星體系與太空戰力</h2>
+                    <p class="text-xs text-slate-400 mt-1">主要由 2024 年新組建之「軍事航天部隊」主導，構成現代聯合作戰之情監偵（ISR）與精準制導神經中樞。</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <!-- 左：軌道分層示意 SVG -->
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col items-center justify-center">
+                        <svg viewBox="0 0 360 320" class="w-full max-w-[340px]">
+                            <defs>
+                                <radialGradient id="earthGrad" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#1d4ed8"/>
+                                    <stop offset="100%" stop-color="#0f172a"/>
+                                </radialGradient>
+                            </defs>
+                            <!-- GEO 地球同步軌道 -->
+                            <circle cx="180" cy="160" r="145" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5 5"/>
+                            <text x="180" y="25" fill="#818cf8" font-size="10" font-weight="bold" text-anchor="middle">GEO 同步軌道 (35,786 km)｜天鏈・預警</text>
+                            
+                            <!-- MEO 中地球軌道 -->
+                            <circle cx="180" cy="160" r="105" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="4 4"/>
+                            <text x="180" y="65" fill="#22d3ee" font-size="10" font-weight="bold" text-anchor="middle">MEO 中軌道 (20,000 km)｜北斗三號</text>
+
+                            <!-- LEO 低地球軌道 -->
+                            <circle cx="180" cy="160" r="68" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text x="180" y="104" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">LEO 低軌道｜遙感/高分</text>
+
+                            <!-- 地球 -->
+                            <circle cx="180" cy="160" r="38" fill="url(#earthGrad)" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text x="180" y="164" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">地球</text>
+
+                            <!-- 衛星節點 -->
+                            <circle cx="180" cy="15" r="5" fill="#818cf8"/>
+                            <circle cx="310" cy="225" r="5" fill="#818cf8"/>
+                            <circle cx="88" cy="110" r="5" fill="#22d3ee"/>
+                            <circle cx="272" cy="210" r="5" fill="#22d3ee"/>
+                            <circle cx="122" cy="192" r="4" fill="#fbbf24"/>
+                            <circle cx="240" cy="130" r="4" fill="#fbbf24"/>
+                        </svg>
+                    </div>
+
+                    <!-- 右：四大衛星體系圖卡 -->
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="glass-card rounded-xl p-5 border-t-4 border-t-cyan-500">
+                            <div class="flex items-center gap-2 text-cyan-400 font-bold text-sm mb-2">
+                                <i data-lucide="compass" class="w-4 h-4"></i> 導航定位系統
+                            </div>
+                            <h4 class="text-lg font-black text-white">北斗三號 (BDS-3)</h4>
+                            <p class="text-xs text-slate-300 mt-2 leading-relaxed">全球衛星導航系統，具備軍用抗干擾加密信號與短報文通訊功能，為東風系列飛彈、無人機與艦艇提供自主精準制導，擺脫對 GPS 依賴。</p>
+                        </div>
+                        <div class="glass-card rounded-xl p-5 border-t-4 border-t-amber-500">
+                            <div class="flex items-center gap-2 text-amber-400 font-bold text-sm mb-2">
+                                <i data-lucide="eye" class="w-4 h-4"></i> 情報偵察系統 (ISR)
+                            </div>
+                            <h4 class="text-lg font-black text-white">遙感 / 高分系列</h4>
+                            <p class="text-xs text-slate-300 mt-2 leading-relaxed">結合光學、電子偵察與合成孔徑雷達 (SAR) 衛星，具全天候穿透雲層偵測能力，核心任務為即時追蹤美軍航母打擊群與台海目標動態。</p>
+                        </div>
+                        <div class="glass-card rounded-xl p-5 border-t-4 border-t-indigo-500">
+                            <div class="flex items-center gap-2 text-indigo-400 font-bold text-sm mb-2">
+                                <i data-lucide="radio" class="w-4 h-4"></i> 通訊中繼網絡
+                            </div>
+                            <h4 class="text-lg font-black text-white">天鏈 / 烽火 / 神通</h4>
+                            <p class="text-xs text-slate-300 mt-2 leading-relaxed">「天鏈」系列提供高頻寬數據中繼，「烽火」與「神通」為戰術與戰略軍用通訊衛星，確保遠洋艦隊、聯指中心與前線無人機指管不斷鏈。</p>
+                        </div>
+                        <div class="glass-card rounded-xl p-5 border-t-4 border-t-crimson-500">
+                            <div class="flex items-center gap-2 text-crimson-400 font-bold text-sm mb-2">
+                                <i data-lucide="radar" class="w-4 h-4"></i> 預警與反衛星 (ASAT)
+                            </div>
+                            <h4 class="text-lg font-black text-white">紅外預警 / 實踐系列</h4>
+                            <p class="text-xs text-slate-300 mt-2 leading-relaxed">天基紅外預警衛星負責第一時間偵測洲際彈道飛彈發射；「實踐」系列具機械臂在軌抓取與變軌能力，用於衛星維護及潛在反衛星作戰測試。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 9. 資料說明與免責註記 ================= -->
+            <footer id="sec-disclaimer" class="scroll-mt-20 border-t border-slate-800 pt-6 pb-10">
+                <div class="glass-card rounded-xl p-5 text-xs text-slate-400 leading-relaxed flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 text-gold-400">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-200 text-sm mb-1">9. 資料說明與免責註記</h4>
+                        <p>本互動式儀表板內容係綜合公開政軍資訊、官方公告與國際智庫分析整理而成，旨在提供結構化與視覺化的參考架構。由於高層人事異動、反腐審查與職務調動具有動態變化性，最新且具法律效力之任免資訊仍應以官方發布公告為準。</p>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- 通用詳細資訊彈窗 (Modal) -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="modal-animate bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化 Lucide 圖示
+        lucide.createIcons();
+
+        // ================= 2. 中央軍委 7 席資料 =================
+        const cmcSeats = [
+            { role: '軍委主席', name: '習近平', title: '中共中央總書記、國家主席、軍委主席', status: 'normal', statusLabel: '在任核心', detail: '實行「軍委主席負責制」，掌握中國武裝力量最高統帥權與最終作戰命令權。' },
+            { role: '軍委副主席（第一）', name: '張又俠', title: '陸軍上將・政治局委員', status: 'warn', statusLabel: '在任 / 關注動向', detail: '具備對越實戰背景，長期主導武器裝備研發與作戰系統。近期在軍委整肅背景下動向備受外界關注。' },
+            { role: '軍委副主席（第二）', name: '何衛東', title: '陸軍上將・原政治局委員', status: 'alert', statusLabel: '受查 / 懸缺註記', detail: '曾任東部戰區司令員，2025-2026年高層整肅擴大期間傳出異常與停職調查狀態，使軍委副主席席位出現實質懸缺。' },
+            { role: '軍委委員', name: '劉振立', title: '聯合參謀部參謀長', status: 'normal', statusLabel: '在任', detail: '負責軍委聯合作戰指揮中心日常運作，協調五大戰區與各軍兵種聯合作戰任務。' },
+            { role: '軍委委員', name: '張升民', title: '軍委紀委書記 / 監委主任', status: 'normal', statusLabel: '在任', detail: '掌管全軍紀律審查與反腐整肅，為近兩年軍隊與火箭軍大清洗的關鍵執行者。' },
+            { role: '軍委委員（懸缺）', name: '苗華', title: '原政治工作部主任', status: 'alert', statusLabel: '停職調查 / 懸缺', detail: '2024年底官方通報涉嫌嚴重違紀遭停職檢查，原掌管全軍高級將領人事升遷與政治考核。' },
+            { role: '軍委委員（懸缺）', name: '李尚福', title: '原國防部長', status: 'alert', statusLabel: '開除雙籍 / 懸缺', detail: '2023-2024年間因裝備採購嚴重貪腐問題遭免職並開除黨籍、軍籍。現任防長董軍目前尚未補入軍委。' }
+        ];
+
+        function renderCMC() {
+            const container = document.getElementById('cmc-matrix');
+            const badgeStyle = {
+                normal: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+                warn: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+                alert: 'bg-crimson-500/20 text-crimson-400 border-crimson-500/40'
+            };
+            const borderStyle = {
+                normal: 'border-t-emerald-500',
+                warn: 'border-t-amber-500',
+                alert: 'border-t-crimson-600'
+            };
+
+            const cardHtml = (s, extraClass = '') => `
+                <div onclick='openModal(${JSON.stringify({ badge: s.role, title: s.name, sub: s.title, status: s.statusLabel, desc: s.detail, type: s.status })})'
+                     class="glass-card cursor-pointer rounded-xl p-5 border-t-4 ${borderStyle[s.status]} hover:border-gold-400/60 ${extraClass}">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${s.role}</span>
+                            <h3 class="text-xl font-black text-white mt-0.5 ${s.status === 'alert' ? 'line-through text-slate-400' : ''}">${s.name}</h3>
+                            <p class="text-xs text-slate-400 mt-1">${s.title}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold border shrink-0 ${badgeStyle[s.status]}">${s.statusLabel}</span>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = `
+                <div class="flex justify-center">${cardHtml(cmcSeats[0], 'w-full max-w-md border-t-gold-500')}</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">${cardHtml(cmcSeats[1])}${cardHtml(cmcSeats[2])}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${cmcSeats.slice(3).map(s => cardHtml(s)).join('')}</div>
+            `;
+        }
+        renderCMC();
+
+        // ================= 3. 政治局頁籤與渲染 =================
+        const pscData = [
+            { rank: 1, name: '習近平', role: '總書記、國家主席、軍委主席（核心）' },
+            { rank: 2, name: '李強', role: '國務院總理（行政與經濟）' },
+            { rank: 3, name: '趙樂際', role: '全國人大委員長（立法機關）' },
+            { rank: 4, name: '王滬寧', role: '全國政協主席（統戰與理論）' },
+            { rank: 5, name: '蔡奇', role: '中央書記處書記、中辦主任' },
+            { rank: 6, name: '丁薛祥', role: '國務院常務副總理' },
+            { rank: 7, name: '李希', role: '中紀委書記（反腐監督）' }
+        ];
+        const pbData = [
+            { name: '王毅', role: '中央外辦主任兼外交部長' },
+            { name: '尹力', role: '北京市委書記' },
+            { name: '石泰峰', role: '中央統戰部部長' },
+            { name: '劉國中', role: '國務院副總理' },
+            { name: '李干杰', role: '中央組織部部長' },
+            { name: '李書磊', role: '中央宣傳部部長' },
+            { name: '李鴻忠', role: '全國人大副委員長' },
+            { name: '何立峰', role: '國務院副總理（財經）' },
+            { name: '張又俠', role: '軍委副主席', note: '關注動向' },
+            { name: '張國清', role: '國務院副總理' },
+            { name: '陳文清', role: '中央政法委書記' },
+            { name: '陳吉寧', role: '上海市委書記' },
+            { name: '陳敏爾', role: '天津市委書記' },
+            { name: '袁家軍', role: '重慶市委書記' },
+            { name: '黃坤明', role: '廣東省委書記' },
+            { name: '何衛東', role: '原軍委副主席', note: '受查/異動懸缺', alert: true },
+            { name: '馬興瑞', role: '原新疆書記', note: '職務異動註記' }
+        ];
+
+        document.getElementById('politburo-content-psc').innerHTML = pscData.map(p => `
+            <div class="glass-card rounded-xl p-4 ${p.rank === 1 ? 'border-gold-500/70 bg-gold-500/10 sm:col-span-2' : ''}">
+                <span class="text-xs font-black ${p.rank === 1 ? 'text-gold-400' : 'text-slate-500'}">NO.${p.rank}</span>
+                <h4 class="text-xl font-black text-white mt-1">${p.name}</h4>
+                <p class="text-xs text-slate-400 mt-1">${p.role}</p>
+            </div>
+        `).join('');
+
+        document.getElementById('politburo-content-pb').innerHTML = pbData.map(m => `
+            <div class="glass-card rounded-xl p-3.5 ${m.alert ? 'border-crimson-500/50 bg-crimson-950/20' : ''}">
+                <div class="font-bold text-white ${m.alert ? 'line-through text-slate-400' : ''}">${m.name}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${m.role}</div>
+                ${m.note ? `<span class="inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded ${m.alert ? 'bg-crimson-500/20 text-crimson-400' : 'bg-amber-500/20 text-amber-400'} font-bold">${m.note}</span>` : ''}
+            </div>
+        `).join('');
+
+        function switchPolitburoTab(tab) {
+            const pscEl = document.getElementById('politburo-content-psc');
+            const pbEl = document.getElementById('politburo-content-pb');
+            const btnPsc = document.getElementById('tab-psc');
+            const btnPb = document.getElementById('tab-pb');
+            if (tab === 'psc') {
+                pscEl.classList.remove('hidden'); pbEl.classList.add('hidden');
+                btnPsc.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-gold-500 text-slate-950 transition';
+                btnPb.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+            } else {
+                pscEl.classList.add('hidden'); pbEl.classList.remove('hidden');
+                btnPb.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-sky-500 text-slate-950 transition';
+                btnPsc.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+            }
+        }
+
+        // ================= 4. 重大清洗名單與篩選 =================
+        const purgeList = [
+            { name: '薄熙來', role: '原重慶市委書記', year: '2012', cat: 'party', reason: '受賄、貪污、濫用職權，遭判無期徒刑。' },
+            { name: '周永康', role: '原政法委書記（常委）', year: '2014', cat: 'legal', reason: '「刑不上常委」破例，涉貪腐與洩密判無期徒刑。' },
+            { name: '徐才厚', role: '原軍委副主席', year: '2014', cat: 'military', reason: '軍中買官賣官，開除黨籍軍籍（調查期間病逝）。' },
+            { name: '令計劃', role: '原中辦主任', year: '2014', cat: 'party', reason: '受賄、非法獲取國家秘密，判無期徒刑。' },
+            { name: '郭伯雄', role: '原軍委副主席', year: '2015', cat: 'military', reason: '嚴重受賄貪腐，剝奪上將軍銜，判無期徒刑。' },
+            { name: '孫政才', role: '原重慶市委書記', year: '2017', cat: 'party', reason: '被視為潛在接班人，涉嚴重受賄判無期徒刑。' },
+            { name: '傅政華', role: '原司法部長', year: '2021', cat: 'legal', reason: '涉孫力軍政治團夥與巨額受賄，判死緩。' },
+            { name: '孫力軍', role: '原公安部副部長', year: '2022', cat: 'legal', reason: '政治團夥核心，涉操縱證券與受賄，判死緩。' },
+            { name: '李玉超', role: '原火箭軍司令員', year: '2023', cat: 'military', reason: '捲入火箭軍裝備採購貪腐與洩密窩案遭撤職。' },
+            { name: '秦剛', role: '原外交部長', year: '2023', cat: 'minister', reason: '上任僅數月驟然被免職，官方未詳細說明原因。' },
+            { name: '李尚福', role: '原國防部長/軍委委員', year: '2023', cat: 'minister', reason: '裝備採購嚴重貪腐，開除黨籍軍籍並取消上將銜。' },
+            { name: '魏鳳和', role: '原國防部長/火箭軍司令', year: '2024', cat: 'minister', reason: '涉嫌嚴重違紀違法與忠誠失節，開除黨籍軍籍。' },
+            { name: '苗華', role: '原軍委政工部主任', year: '2024', cat: 'military', reason: '涉嫌嚴重違紀遭停職檢查，震撼全軍人事系統。' }
+        ];
+
+        function renderPurge(filter = 'all') {
+            const container = document.getElementById('purge-list');
+            const items = filter === 'all' ? purgeList : purgeList.filter(i => i.cat === filter);
+            const catLabel = { military: '軍方將領', legal: '政法系統', party: '黨政高官', minister: '外交/防長' };
+            container.innerHTML = items.map(i => `
+                <div onclick='openModal(${JSON.stringify({ badge: catLabel[i.cat], title: i.name, sub: i.role, status: i.year + ' 年落馬', desc: i.reason, type: 'alert' })})'
+                     class="glass-card cursor-pointer rounded-xl p-4 border-l-4 border-l-crimson-600 hover:bg-slate-800/80 transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-400">${i.year}</span>
+                        <span class="text-[10px] text-slate-400">${catLabel[i.cat]}</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-white">${i.name}</h4>
+                    <p class="text-xs text-slate-400 mt-0.5">${i.role}</p>
+                </div>
+            `).join('');
+        }
+        renderPurge('all');
+
+        document.querySelectorAll('.purge-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.purge-btn').forEach(b => b.className = 'purge-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition');
+                btn.className = 'purge-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-slate-950 transition';
+                renderPurge(btn.dataset.filter);
+            });
+        });
+
+        // ================= 5. 五大戰區互動地圖 =================
+        const theaterData = {
+            east: { name: '東部戰區', hq: '南京', cmd: '楊志斌（空軍上將）', commissar: '劉青松（海軍上將）', mission: '聚焦台海、東海與釣魚台方向，承擔對台作戰與突破第一島鏈海空主攻任務。', color: 'border-t-crimson-500', badge: 'text-crimson-400 bg-crimson-500/15' },
+            south: { name: '南部戰區', hq: '廣州', cmd: '吳亞男（陸軍上將）', commissar: '王文全（陸軍上將）', mission: '負責南海、華南與中越邊境方向，主導南海島礁巡弋與海上對峙任務。', color: 'border-t-purple-500', badge: 'text-purple-400 bg-purple-500/15' },
+            west: { name: '西部戰區', hq: '成都', cmd: '汪海江（陸軍上將）', commissar: '李鳳彪（空軍上將）', mission: '轄區涵蓋新疆、西藏與中印邊境，面積最大，重點應對高原邊境衝突與反恐維穩。', color: 'border-t-emerald-500', badge: 'text-emerald-400 bg-emerald-500/15' },
+            north: { name: '北部戰區', hq: '瀋陽', cmd: '黃銘（陸軍上將）', commissar: '鄭璇（陸軍上將）', mission: '負責東北、朝鮮半島、俄羅斯方向，並兼顧黃海與渤海海防安全。', color: 'border-t-sky-500', badge: 'text-sky-400 bg-sky-500/15' },
+            central: { name: '中部戰區', hq: '北京', cmd: '韓勝延（空軍上將）', commissar: '徐德清（陸軍上將）', mission: '拱衛首都圈京津冀防空與衛戍安全，同時擔任支援其他四大戰區的總預備隊。', color: 'border-t-amber-500', badge: 'text-amber-400 bg-amber-500/15' }
+        };
+
+        function updateTheaterPanel(key) {
+            const t = theaterData[key];
+            const panel = document.getElementById('theater-detail-panel');
+            panel.className = `lg:col-span-6 glass-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between border-t-4 ${t.color}`;
+            panel.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-2xl sm:text-3xl font-black text-white">${t.name}</h3>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${t.badge}">總部：${t.hq}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">現任司令員</span>
+                            <span class="text-base font-bold text-gold-400 mt-0.5 block">${t.cmd}</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">政治委員</span>
+                            <span class="text-base font-bold text-sky-400 mt-0.5 block">${t.commissar}</span>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">主要戰略任務</h4>
+                        <p class="text-sm text-slate-300 leading-relaxed">${t.mission}</p>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500">
+                    註：2016 年軍改設立五大戰區，專責轄區內多軍種聯合作戰指揮。
+                </div>
+            `;
+        }
+        updateTheaterPanel('east');
+
+        document.querySelectorAll('.theater-region').forEach(path => {
+            path.addEventListener('mouseenter', () => {
+                document.querySelectorAll('.theater-region').forEach(p => p.classList.remove('selected'));
+                path.classList.add('selected');
+                updateTheaterPanel(path.dataset.theater);
+            });
+            path.addEventListener('click', () => {
+                document.querySelectorAll('.theater-region').forEach(p => p.classList.remove('selected'));
+                path.classList.add('selected');
+                updateTheaterPanel(path.dataset.theater);
+            });
+        });
+
+        // ================= 6. 中央權力架構互動說明 =================
+        const orgDescriptions = {
+            party: '<strong class="text-gold-400">黨｜中共中央總書記與政治局常委會：</strong>居於中國政治體制最頂端，貫徹「黨政軍民學，東西南北中，黨是領導一切的」。其餘各系統黨組均直接向黨中央負責並匯報。',
+            politburo: '<strong class="text-sky-400">中央政治局與中央委員會：</strong>在黨代會閉幕期間代行最高權力，負責審議國家重大政策、經濟方針與重要人事佈局。',
+            state: '<strong class="text-blue-400">政｜國務院：</strong>最高國家行政機關，由總理李強領導，執行黨中央決策並管理全國經濟、外交、部委與民生行政。',
+            cmc: '<strong class="text-crimson-400">軍｜中央軍事委員會：</strong>實施「軍委主席負責制」，是中國武裝力量的最高軍事領導與作戰指揮機構，體現「黨指揮槍」。',
+            law: '<strong class="text-amber-400">法｜兩高與國家監察委員會：</strong>包含最高人民法院、最高人民檢察院與中紀委/國監委（合署辦公），在黨的領導下行使司法權與反腐留置審查權。',
+            npc: '<strong class="text-emerald-400">議｜全國人民代表大會：</strong>憲法規定的最高國家權力與立法機關，負責立法、預算審查與國家領導人法定任免程序。',
+            cppcc: '<strong class="text-purple-400">協｜全國政協：</strong>統一戰線組織與政治協商機構，匯集民主黨派與社會各界代表進行政策諮詢與統戰工作。'
+        };
+
+        function selectPowerOrg(key, el) {
+            document.querySelectorAll('.power-node').forEach(n => n.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('power-org-info').innerHTML = orgDescriptions[key];
+        }
+
+        // ================= 7. 雙軌指揮鏈高亮 =================
+        function highlightChain(mode) {
+            const ops = document.getElementById('chain-ops');
+            const admin = document.getElementById('chain-admin');
+            if (mode === 'both') {
+                ops.className.baseVal = 'chain-active';
+                admin.className.baseVal = 'chain-active';
+            } else if (mode === 'ops') {
+                ops.className.baseVal = 'chain-active';
+                admin.className.baseVal = 'chain-dimmed';
+            } else if (mode === 'admin') {
+                ops.className.baseVal = 'chain-dimmed';
+                admin.className.baseVal = 'chain-active';
+            }
+        }
+
+        // ================= Modal 彈窗控制 =================
+        function openModal(data) {
+            const modal = document.getElementById('info-modal');
+            const body = document.getElementById('modal-body');
+            const badgeColor = data.type === 'alert' ? 'bg-crimson-500/20 text-crimson-400 border-crimson-500/40' : data.type === 'warn' ? 'bg-amber-500/20 text-amber-400 border-amber-500/40' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+            body.innerHTML = `
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeColor}">${data.badge}</span>
+                    <span class="text-xs text-slate-400">${data.status}</span>
+                </div>
+                <h3 class="text-2xl font-black text-white">${data.title}</h3>
+                <p class="text-sm font-medium text-gold-400 mt-1">${data.sub}</p>
+                <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed">${data.desc}</div>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        document.getElementById('info-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'info-modal') closeModal();
+        });
+
+        // ================= 手機選單與側邊欄高亮 =================
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        function toggleMenu() {
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+        mobileBtn.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                if (window.innerWidth < 1024) toggleMenu();
+            });
+        });
+
+        // ================= 10. 各軍種主力裝備（有人 vs. 無人） =================
+        const equipmentData = {
+            army: {
+                title: '陸軍 (PLAA)',
+                manned: [
+                    { name: '99A 型主戰坦克', desc: '裝備 125mm 滑膛砲與複合裝甲，具備資訊化協同作戰能力。' },
+                    { name: '04A 型步兵戰車', desc: '高機動重裝步兵戰車，可伴隨 99A 執行裝甲突擊。' },
+                    { name: '直-10 / 直-20 直升機', desc: '分別擔任武裝攻擊與通用突擊運輸主力。' },
+                    { name: 'PHL-191 遠程火箭砲', desc: '可換裝 300/370mm 火箭彈與戰術飛彈，射程覆蓋台海。' }
+                ],
+                unmanned: [
+                    { name: '機械狼 / 機器狗', desc: '四足無人載具，用於城鎮巷戰偵察、排雷與火力伴隨支援。' },
+                    { name: '翼龍 / 彩虹 / 攻擊-2 無人機', desc: '察打一體長航時無人機，執行戰場監控與精準打擊。' },
+                    { name: 'FH-95 電子戰無人機', desc: '執行戰術干擾、通信中繼與目標指示。' },
+                    { name: '無人地面戰車 (UGV)', desc: '整合遙控武器站與後勤運輸模組，降低士兵前線傷亡。' }
+                ]
+            },
+            navy: {
+                title: '海軍 (PLAN)',
+                manned: [
+                    { name: '055 型萬噸驅逐艦', desc: '112 單元垂發系統，具備雙波段雷達與防空反導主力戰力。' },
+                    { name: '052D 型飛彈驅逐艦', desc: '解放軍遠洋護衛與防空網骨幹主力艦艇。' },
+                    { name: '075 / 076 型兩棲攻擊艦', desc: '076 型整合電磁彈射器，專責兩棲登陸與無人機投射。' },
+                    { name: '093 / 094 型核潛艇', desc: '分別擔任攻擊型核潛艇與戰略核威懾（搭載巨浪飛彈）。' },
+                    { name: '殲-15T / 殲-35 艦載機', desc: '分別為重型彈射戰機與第五代隱形艦載戰鬥機。' }
+                ],
+                unmanned: [
+                    { name: 'HSU-001 無人潛航器 (UUV)', desc: '大型自主水下航行器，執行隱蔽水下偵察與布雷任務。' },
+                    { name: '無人偵察艇 (USV)', desc: '近海與島礁周邊警戒巡弋、反潛探測與蜂群干擾。' },
+                    { name: '攻擊-11 艦載隱形無人機', desc: '飛翼構型低可偵測性，配合 076 與航母執行穿透打擊。' }
+                ]
+            },
+            airforce: {
+                title: '空軍 (PLAAF)',
+                manned: [
+                    { name: '殲-20 / 殲-35A 隱形戰機', desc: '重型與中型五代隱形雙主力，爭奪制空權與遠程截擊。' },
+                    { name: '殲-16 重型多用途戰機', desc: '載彈量大，為台海常態巡弋與對地對海打擊主力。' },
+                    { name: '轟-6K / 轟-6N 轟炸機', desc: '遠程戰略打擊平台，可掛載長劍巡弋飛彈與空射彈道飛彈。' },
+                    { name: '運-20 戰略運輸機', desc: '大型噴射運輸機，提升跨區兵力投射與衍生加油機平台。' },
+                    { name: '空警-500 預警機', desc: '數位陣列雷達，擔任空中戰場指揮與防空警戒核心。' }
+                ],
+                unmanned: [
+                    { name: '攻擊-11 隱形無人機', desc: '隱形飛翼突防，執行高威脅區域精準打擊與壓制防空網。' },
+                    { name: '無偵-7 高空長航時偵察機', desc: '菱形聯翼設計，負責大範圍戰略偵察與目標引導。' },
+                    { name: '無偵-8 高超音速無人機', desc: '高速臨近空間偵察，突破敵方防空網評估打擊效果。' },
+                    { name: '無偵-10 電子偵察機', desc: '專責截收敵方雷達與無線電信號，提供電戰情報。' },
+                    { name: '忠誠僚機系統', desc: '與殲-20 雙座型協同作戰，執行前出探測與誘餌任務。' }
+                ]
+            },
+            rocket: {
+                title: '火箭軍 (PLARF)',
+                manned: [
+                    { name: '東風-41 洲際彈道飛彈', desc: '固體燃料機動發射，射程覆蓋全球，可攜帶多枚分導核彈頭。' },
+                    { name: '東風-26「關島快遞」', desc: '中遠程核常兼備飛彈，兼具對地精準打擊與反艦能力。' },
+                    { name: '東風-21D 反艦彈道飛彈', desc: '反介入／區域拒止（A2/AD）代表，針對大型水面艦艇。' },
+                    { name: '東風-17 高超音速飛彈', desc: '搭載乘波體滑翔彈頭，軌跡機動難測，突防能力極強。' },
+                    { name: '長劍-100 巡弋飛彈', desc: '超音速遠程精準對地與反艦巡弋飛彈。' }
+                ],
+                unmanned: [
+                    { name: '智慧化飛彈誘餌系統', desc: '模擬真實飛彈雷達特徵，飽和消耗敵方反導攔截系統。' },
+                    { name: '無人偵察校射單元', desc: '配合北斗與衛星網絡，提供彈著點評估與即時修正參數。' }
+                ]
+            },
+            space: {
+                title: '軍事航天 / 信息支援部隊',
+                manned: [
+                    { name: '遠望號太空測量船', desc: '遠洋執行火箭發射、衛星入軌與彈道飛彈試驗測控任務。' },
+                    { name: '戰略指揮與通訊管制節點', desc: '整合全軍情資與指管系統，維持戰時通訊安全與韌性。' }
+                ],
+                unmanned: [
+                    { name: '實踐系列試驗衛星', desc: '具備變軌與機械臂在軌抓取能力，用於維護與反衛星測試。' },
+                    { name: '神龍空天無人飛機', desc: '可重複使用無人軌道飛行器，探索臨近空間與太空機動戰力。' }
+                ]
+            }
+        };
+
+        function switchEquipTab(key) {
+            document.querySelectorAll('.equip-btn').forEach(btn => {
+                if (btn.dataset.equip === key) {
+                    btn.className = 'equip-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition';
+                } else {
+                    btn.className = 'equip-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                }
+            });
+            const d = equipmentData[key];
+            document.getElementById('equip-content').innerHTML = `
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-blue-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-black text-white">有人主力裝備</h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-400">傳統核心戰力</span>
+                    </div>
+                    <div class="space-y-3">
+                        ${d.manned.map(i => `
+                            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                                <div class="font-bold text-slate-100 text-sm">${i.name}</div>
+                                <div class="text-xs text-slate-400 mt-1">${i.desc}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-cyan-400">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-black text-white">無人 / 智能化裝備</h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300">未來非對稱戰力</span>
+                    </div>
+                    <div class="space-y-3">
+                        ${d.unmanned.map(i => `
+                            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-cyan-500/20">
+                                <div class="font-bold text-cyan-300 text-sm">${i.name}</div>
+                                <div class="text-xs text-slate-400 mt-1">${i.desc}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        switchEquipTab('army');
+
+        // ================= 11. 航空母艦艦隊資料 =================
+        const carriers = [
+            { hull: '16 / 遼寧號', type: '001 型', status: '現役', statusCls: 'bg-emerald-500/20 text-emerald-400', disp: '約 60,900 噸', power: '常規動力 / 滑躍起飛', aircraft: '殲-15、直-18', role: '北海艦隊｜訓練與遠洋巡弋平台' },
+            { hull: '17 / 山東號', type: '002 型', status: '現役', statusCls: 'bg-emerald-500/20 text-emerald-400', disp: '約 66,000–70,000 噸', power: '常規動力 / 滑躍起飛', aircraft: '殲-15、直-18', role: '南海艦隊｜南海威懾與台海周邊演訓' },
+            { hull: '18 / 福建號', type: '003 型', status: '現役', statusCls: 'bg-emerald-500/20 text-emerald-400', disp: '約 80,000+ 噸', power: '常規動力 / 電磁彈射 (EMALS)', aircraft: '殲-15T、殲-35、空警-600、無人機', role: '東海/遠洋核心｜突破第一/二島鏈主力投射' },
+            { hull: '19 / 待定', type: '004 型 (核動力)', status: '在建', statusCls: 'bg-amber-500/20 text-amber-400', disp: '預估 100,000+ 噸', power: '核動力 / 電磁彈射 (EMALS)', aircraft: '殲-35、空警-600、攻擊-11 艦載無人機', role: '遠洋藍水戰略｜全球投射與抗衡美軍核動力航母' }
+        ];
+
+        document.getElementById('carrier-cards').innerHTML = carriers.map(c => `
+            <div class="glass-card rounded-xl p-5 border-t-4 ${c.status === '在建' ? 'border-t-amber-500' : 'border-t-blue-500'}">
+                <div class="flex justify-between items-start gap-2 mb-2">
+                    <span class="text-xs font-bold text-slate-400">${c.type}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${c.statusCls}">${c.status}</span>
+                </div>
+                <h3 class="text-lg font-black text-white">${c.hull}</h3>
+                <div class="text-xs text-blue-300 font-semibold mt-1">${c.disp}</div>
+                <div class="text-xs text-slate-400 mt-2">${c.power}</div>
+                <div class="text-xs text-slate-300 mt-2 pt-2 border-t border-slate-800">${c.role}</div>
+            </div>
+        `).join('');
+
+        document.getElementById('carrier-table-body').innerHTML = carriers.map(c => `
+            <tr class="hover:bg-slate-800/30">
+                <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${c.hull} (${c.type})</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${c.statusCls}">${c.status}</span></td>
+                <td class="px-4 py-3 whitespace-nowrap">${c.disp}</td>
+                <td class="px-4 py-3">${c.power}</td>
+                <td class="px-4 py-3 text-cyan-300 text-xs">${c.aircraft}</td>
+                <td class="px-4 py-3 text-xs">${c.role}</td>
+            </tr>
+        `).join('');
+    </script>
+</body>
+</html>
